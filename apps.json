@@ -1,0 +1,19 @@
+{
+  "brand": {
+    "title": "Bogaleccy",
+    "subtitle": "Przestrzeń domowych aplikacji i projektów"
+  },
+  "apps": [
+    {
+      "id": "finanse",
+      "name": "Domowe Finanse",
+      "subtitle": "Budżet, przepływy, cele i Poduszka bezpieczeństwa",
+      "url": "https://finanse.bogaleccy.com",
+      "category": "Dom",
+      "icon": "wallet",
+      "accent": "champagne",
+      "protected": true,
+      "status": "active"
+    }
+  ]
+}

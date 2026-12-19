@@ -3,48 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F5F3F0" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0D0D10" media="(prefers-color-scheme: dark)" />
-  <title>Bogaleccy · Projekty</title>
-  <link rel="stylesheet" href="styles.css?v=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bog" />
+  <meta name="theme-color" content="#F7F6F9" id="themeColorMeta" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <title>Bog · bogaleccy.com</title>
+  <link rel="stylesheet" href="styles.css?v=20" />
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("bog_hub_theme_v1");
+        var preferDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var dark = saved ? saved === "dark" : preferDark;
+        if (dark) {
+          document.body.classList.add("theme-dark");
+          var m = document.getElementById("themeColorMeta");
+          if (m) m.setAttribute("content", "#09090B");
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <div class="ambient" aria-hidden="true">
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
   </div>
 
-  <main class="shell">
-    <header class="hero">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 36 36" fill="none">
-          <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="78 14" />
-          <circle cx="18" cy="18" r="6" stroke="currentColor" stroke-width="1.6" opacity="0.55" />
-        </svg>
-      </div>
-      <div>
-        <h1 id="brandTitle">Bogaleccy</h1>
-        <p id="brandSubtitle">Przestrzeń domowych aplikacji i projektów</p>
-      </div>
-    </header>
+  <header class="glass-header">
+    <div class="header-inner">
+      <button type="button" class="brand-cluster" id="resetFocusBtn" title="Pokaż cały ekosystem Bog">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none">
+            <defs>
+              <linearGradient id="hdr-enso-grad" x1="12" y1="88" x2="88" y2="12" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" class="stop-rose" />
+                <stop offset="100%" class="stop-champ" />
+              </linearGradient>
+              <linearGradient id="hdr-core-grad" x1="36" y1="36" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F2D399" />
+                <stop offset="100%" class="stop-champ" />
+              </linearGradient>
+            </defs>
+            <path d="M 41 85 A 37 37 0 1 1 56 86.5" stroke="url(#hdr-enso-grad)" stroke-width="7" stroke-linecap="round" />
+            <circle cx="50" cy="50" r="14" stroke="url(#hdr-enso-grad)" stroke-width="4.2" opacity="0.52" />
+            <circle cx="50" cy="50" r="5.5" fill="url(#hdr-core-grad)" />
+          </svg>
+        </span>
+        <span class="brand-titles">
+          <span class="brand-wordmark" id="brandWordmark"><span class="bog-accent">Bog</span></span>
+          <span class="brand-domain" id="brandDomain">bogaleccy.com</span>
+        </span>
+      </button>
 
-    <section class="toolbar hidden" id="toolbar">
-      <div class="search-wrap">
-        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="searchInput" type="search" placeholder="Szukaj projektu..." autocomplete="off" />
+      <nav class="cat-pills" id="categoryPills" aria-label="Kategorie ekosystemu"></nav>
+
+      <div class="ios-segmented" role="tablist" aria-label="Motyw">
+        <div class="seg-glider"></div>
+        <button type="button" class="seg-btn" id="themeLightBtn" data-theme="light">
+          <i data-lucide="sun" class="ico-xs"></i> Jasny
+        </button>
+        <button type="button" class="seg-btn" id="themeDarkBtn" data-theme="dark">
+          <i data-lucide="moon" class="ico-xs"></i> Ciemny
+        </button>
       </div>
-      <div class="chips" id="categoryChips"></div>
+    </div>
+  </header>
+
+  <main class="hub-main">
+    <!-- Desktop: Koncentryczne kręgi kategorii -->
+    <section class="orbit-viewport" id="orbitViewport" aria-label="Ekosystem aplikacji Bog">
+      <div class="orbit-stage" id="orbitStage"></div>
     </section>
 
-    <section class="grid" id="appsGrid" aria-label="Lista projektów"></section>
-
-    <footer class="foot">
-      <span>bogaleccy.com</span>
-      <span class="dot">·</span>
-      <span id="appsCount">—</span>
-    </footer>
+    <!-- Mobile (<720px): Zakrzywione szklane sekcje z kółkami -->
+    <section class="mobile-rings" id="mobileRings" aria-label="Kategorie aplikacji Bog"></section>
   </main>
 
-  <script src="app.js?v=1" defer></script>
+  <!-- Pływająca dolna pigułka podglądu (zastępuje ciężki panel boczny) -->
+  <footer class="dock-wrap">
+    <div class="info-dock" id="infoDock" aria-live="polite">
+      <span class="dock-dot"></span>
+      <span class="dock-text" id="dockText">Ładowanie ekosystemu Bog…</span>
+      <span class="dock-meta" id="dockMeta"></span>
+    </div>
+  </footer>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="app.js?v=20" defer></script>
 </body>
 </html>

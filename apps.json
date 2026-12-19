@@ -1,19 +1,84 @@
 {
   "brand": {
-    "title": "Bogaleccy",
-    "subtitle": "Przestrzeń domowych aplikacji i projektów"
+    "prefix": "Bog",
+    "domain": "bogaleccy.com",
+    "subtitle": "Rodzinny ekosystem aplikacji"
   },
+  "categories": [
+    {
+      "id": "Dom",
+      "label": "Dom",
+      "accent": "champagne",
+      "description": "Wspólne finanse, dom i wspomnienia"
+    },
+    {
+      "id": "Dla dzieci",
+      "label": "Dla dzieci",
+      "accent": "rose",
+      "description": "Gry, muzyka i zabawy dla chłopaków"
+    },
+    {
+      "id": "Tomasz",
+      "label": "Tomasz",
+      "accent": "blue",
+      "description": "Warsztat, projekty i własne narzędzia"
+    }
+  ],
   "apps": [
     {
       "id": "finanse",
-      "name": "Domowe Finanse",
+      "name": "BogFinanse",
       "subtitle": "Budżet, przepływy, cele i Poduszka bezpieczeństwa",
       "url": "https://finanse.bogaleccy.com",
       "category": "Dom",
-      "icon": "wallet",
+      "icon": "bog-finanse",
       "accent": "champagne",
       "protected": true,
       "status": "active"
+    },
+    {
+      "id": "dom",
+      "name": "BogDom",
+      "subtitle": "Media, przeglądy, ogród i sprawy domowe",
+      "url": "https://dom.bogaleccy.com",
+      "category": "Dom",
+      "icon": "home",
+      "accent": "champagne",
+      "protected": true,
+      "status": "planned"
+    },
+    {
+      "id": "zdjecia",
+      "name": "BogZdjęcia",
+      "subtitle": "Prywatne albumy i wspomnienia z podróży",
+      "url": "https://zdjecia.bogaleccy.com",
+      "category": "Dom",
+      "icon": "images",
+      "accent": "rose",
+      "protected": true,
+      "status": "planned"
+    },
+    {
+      "id": "gry",
+      "name": "BogGry",
+      "subtitle": "Interaktywne gry i zabawy dla chłopaków",
+      "url": "https://gry.bogaleccy.com",
+      "category": "Dla dzieci",
+      "icon": "gamepad-2",
+      "accent": "rose",
+      "protected": false,
+      "status": "planned"
+    },
+    {
+      "id": "lab",
+      "name": "BogLab",
+      "subtitle": "Warsztat, notatki i eksperymenty",
+      "url": "https://lab.bogaleccy.com",
+      "category": "Tomasz",
+      "icon": "wrench",
+      "accent": "blue",
+      "protected": true,
+      "status": "planned"
     }
   ]
 }

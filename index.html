@@ -12,7 +12,6 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
 
-  <!-- Opcjonalny spokojny szeryf dla myśli dnia -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet" />
@@ -20,17 +19,28 @@
   <!-- 1. Natychmiastowy odczyt motywu Spokój / Pro (zero białego błysku) -->
   <script src="/brand/bog-theme-init.js"></script>
 
-  <!-- 2. Wspólne tokeny marki + style koncentrycznego Huba -->
+  <!-- 2. Wspólne tokeny, system ruchu i style Huba -->
   <link rel="stylesheet" href="/brand/bog-tokens.css" />
+  <link rel="stylesheet" href="/brand/bog-motion.css" />
   <link rel="stylesheet" href="/styles.css" />
+  <script src="/brand/bog-motion.js"></script>
 </head>
 <body class="bog-atmosphere">
-  <!-- Punkt zaczepienia pod przyszłą animację wejścia (Splash Screen) -->
-  <div id="bog-splash-mount" hidden></div>
+  <!-- Ekran startowy montowany w 0 ms przed renderem reszty strony -->
+  <div id="bog-splash-mount"></div>
+  <script>
+    window.BogMotion && window.BogMotion.mount({
+      app: 'hub',
+      prefix: 'Bog',
+      suffix: 'aleccy',
+      subtitle: 'Rodzinna polana aplikacji',
+      minDuration: 980,
+      maxWait: 3500
+    });
+  </script>
 
-  <!-- Górny pasek: mini marka na mobile + przełącznik Spokój / Pro -->
-  <header class="hub-topbar">
-    <a href="/" class="hub-mini-brand" aria-label="Bogaleccy">
+  <header class="hub-topbar bog-reveal" style="--reveal-delay: 80ms">
+    <a href="/" class="hub-mini-brand bog-pressable" aria-label="Bogaleccy">
       <span class="mini-icon" data-svg="mouse-master"></span>
       <span class="bog-wordmark mini-wordmark"><span class="bog-prefix">Bog</span></span>
     </a>
@@ -42,14 +52,12 @@
   </header>
 
   <main class="hub-stage" id="hub-stage">
-    <!-- Warstwa koncentrycznych łuków (desktop wycinek koła) -->
     <svg class="concentric-canvas" id="concentric-canvas" aria-hidden="true"></svg>
 
-    <!-- Kotwica marki: Mysz Medytacyjna z kołyszącym się listkiem -->
-    <section class="hub-hero" aria-label="Bogaleccy">
-      <div class="hero-medallion">
+    <section class="hub-hero bog-reveal" style="--reveal-delay: 40ms" aria-label="Bogaleccy">
+      <button type="button" class="hero-medallion bog-pressable" id="hero-medallion" title="Kliknij po podmuch wiatru · Dwuklik odtwarza animację" aria-label="Myszka Bogaleccy">
         <div class="hero-mouse" data-svg="mouse-hub"></div>
-      </div>
+      </button>
       <div class="hero-copy">
         <h1 class="bog-wordmark hero-wordmark">
           <span class="bog-prefix">Bog</span><span class="bog-suffix">aleccy</span>
@@ -59,12 +67,10 @@
       </div>
     </section>
 
-    <!-- Kontener kręgów i kart aplikacji (renderowany dynamicznie z apps.json) -->
     <div class="rings-layer" id="rings-layer"></div>
   </main>
 
-  <!-- Pływająca pigułka statusu z podpisem rodziny 2+2 -->
-  <footer class="hub-footer">
+  <footer class="hub-footer bog-reveal" style="--reveal-delay: 260ms">
     <div class="status-pill bog-tabular" id="status-pill">
       <span class="family-dots" aria-label="Rodzina 2+2">
         <i class="dot-parent"></i>

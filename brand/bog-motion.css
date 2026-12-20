@@ -1,0 +1,296 @@
+/* ==========================================================================
+   BOGALECCY MOTION SYSTEM v1.0 (60 FPS GPU — Spokój / Pro)
+   ========================================================================== */
+
+.bog-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: var(--bg-canvas, #F5F4F0);
+  background-image:
+    radial-gradient(ellipse 75% 48% at 50% 42%, var(--bg-aura-primary, rgba(123, 148, 133, 0.16)), transparent 72%),
+    radial-gradient(ellipse 55% 40% at 62% 56%, var(--bg-aura-secondary, rgba(200, 155, 123, 0.13)), transparent 68%);
+  color: var(--ink-primary, #1C2320);
+  opacity: 1;
+  transition: opacity 380ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)),
+              transform 420ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)),
+              visibility 420ms;
+  will-change: opacity, transform;
+}
+
+.bog-splash.is-leaving {
+  opacity: 0;
+  transform: scale(1.028);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.bog-splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.bog-splash-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .bog-splash-lockup {
+    flex-direction: row;
+    text-align: left;
+    gap: 20px;
+  }
+}
+
+.bog-splash-mark {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bog-splash-aura {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--bg-aura-primary, rgba(123, 148, 133, 0.2)), transparent 70%);
+  opacity: 0;
+  transform: scale(0.75);
+  animation: bog-aura-bloom 780ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)) 60ms forwards;
+}
+
+.bog-splash-mark svg {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* AKT 1: Płynne rysowanie otwartego kręgu Enso */
+.bog-splash .bm-enso {
+  stroke-dasharray: 101;
+  stroke-dashoffset: 101;
+  animation: bog-enso-draw 520ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)) 40ms forwards;
+}
+
+/* AKT 2: Przebudzenie sylwetki myszy i bursztynowego oka */
+.bog-splash .bm-body {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translateY(5px) scale(0.95);
+  animation: bog-body-emerge 440ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)) 210ms forwards;
+}
+
+.bog-splash .bm-eye {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.3);
+  animation: bog-eye-pop 320ms var(--ease-spring, cubic-bezier(0.34, 1.45, 0.64, 1)) 410ms forwards;
+}
+
+/* Presety rekwizytów w Akcie 2 */
+.bog-splash .bm-prop {
+  opacity: 0;
+  transform-box: fill-box;
+}
+
+/* Hub: listek miękko osiada i kołysze się */
+.bog-splash .bm-prop-hub {
+  transform-origin: bottom left;
+  animation:
+    bog-prop-leaf-in 520ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)) 420ms forwards,
+    bog-leaf-sway 5.2s ease-in-out 940ms infinite;
+}
+
+/* BogFinanse: moneta wpada lekkim łukiem + subtelny błysk */
+.bog-splash .bm-prop-finanse {
+  transform-origin: center;
+  animation: bog-prop-coin-in 500ms var(--ease-spring, cubic-bezier(0.34, 1.45, 0.64, 1)) 380ms forwards;
+}
+.bog-splash .bm-coin-sheen {
+  opacity: 0;
+  animation: bog-coin-glint 620ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)) 620ms forwards;
+}
+
+/* BogDom: domek wyrasta + zapala się okienko */
+.bog-splash .bm-prop-dom {
+  transform-origin: bottom center;
+  animation: bog-prop-house-in 460ms var(--ease-spring, cubic-bezier(0.34, 1.45, 0.64, 1)) 380ms forwards;
+}
+.bog-splash .bm-window-glow {
+  opacity: 0;
+  animation: bog-fade-in 320ms ease 640ms forwards;
+}
+
+/* BogDzieci: klocek sprężysty + unosząca się nutka */
+.bog-splash .bm-prop-dzieci {
+  transform-origin: center;
+  animation: bog-prop-play-in 480ms var(--ease-spring, cubic-bezier(0.34, 1.45, 0.64, 1)) 380ms forwards;
+}
+
+/* BogZdjęcia: ramka delikatnie prostuje kąt */
+.bog-splash .bm-prop-zdjecia {
+  transform-origin: center;
+  animation: bog-prop-photo-in 480ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)) 380ms forwards;
+}
+
+/* BogWarsztat: precyzyjny obrót koła zębatego o 60° */
+.bog-splash .bm-prop-warsztat {
+  transform-origin: center;
+  animation: bog-prop-gear-in 560ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)) 360ms forwards;
+}
+
+/* AKT 3: Wysunięcie wordmarka z prawego otwarcia Enso */
+.bog-splash-brand {
+  opacity: 0;
+  transform: translateX(-10px);
+  animation: bog-brand-slide 460ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)) 460ms forwards;
+}
+
+.bog-splash-wordmark {
+  font-size: clamp(1.75rem, 5vw, 2.2rem);
+}
+
+.bog-splash-sub {
+  margin-top: 4px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink-muted, #5C6B64);
+}
+
+/* Puls 4 kropek rodziny (pojawia się dyskretnie, jeśli API ładuje > 850 ms) */
+.bog-splash-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 16px;
+  opacity: 0;
+  animation: bog-fade-in 300ms ease 820ms forwards;
+}
+
+.bog-splash-wait i {
+  display: block;
+  border-radius: 50%;
+  animation: bog-dot-breathe 1.15s ease-in-out infinite;
+}
+
+.bog-splash-wait i:nth-child(1) { width: 7px; height: 7px; background: var(--brand-pine, #243B33); animation-delay: 0ms; }
+.bog-splash-wait i:nth-child(2) { width: 7px; height: 7px; background: var(--brand-pine, #243B33); animation-delay: 140ms; }
+.bog-splash-wait i:nth-child(3) { width: 5px; height: 5px; background: var(--bog-prefix, #C96F74); animation-delay: 280ms; }
+.bog-splash-wait i:nth-child(4) { width: 5px; height: 5px; background: var(--bog-prefix, #C96F74); animation-delay: 420ms; }
+
+/* --------------------------------------------------------------------------
+   KASKADOWE WEJŚCIE TREŚCI I MIKRO-INTERAKCJE SYSTEMOWE
+   -------------------------------------------------------------------------- */
+.bog-splash-active .bog-reveal {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.bog-app-entered .bog-reveal {
+  animation: bog-reveal-up 460ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)) var(--reveal-delay, 0ms) both;
+}
+
+.bog-pressable {
+  transition: transform 140ms var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.bog-pressable:active {
+  transform: scale(0.972);
+}
+
+/* Podmuch wiatru na listku po kliknięciu w medalion Huba */
+@keyframes bog-leaf-breeze {
+  0%   { transform: translate(0, 0) rotate(-3deg); }
+  25%  { transform: translate(3px, -4px) rotate(13deg); }
+  55%  { transform: translate(-1.5px, -1px) rotate(-8deg); }
+  80%  { transform: translate(1.5px, -2px) rotate(5deg); }
+  100% { transform: translate(0, 0) rotate(-3deg); }
+}
+.is-breeze .bog-leaf-sway {
+  animation: bog-leaf-breeze 1.15s var(--ease-flow, cubic-bezier(0.22, 1, 0.36, 1)) 1;
+}
+
+/* --------------------------------------------------------------------------
+   KEYFRAMES
+   -------------------------------------------------------------------------- */
+@keyframes bog-aura-bloom {
+  to { opacity: 1; transform: scale(1.12); }
+}
+@keyframes bog-enso-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes bog-body-emerge {
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes bog-eye-pop {
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes bog-prop-leaf-in {
+  0%   { opacity: 0; transform: translate(-6px, -10px) rotate(-18deg) scale(0.7); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(-3deg) scale(1); }
+}
+@keyframes bog-prop-coin-in {
+  0%   { opacity: 0; transform: translate(8px, -18px) scale(0.55) rotate(-30deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+@keyframes bog-coin-glint {
+  0%   { opacity: 0; transform: scale(0.8); }
+  40%  { opacity: 0.9; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+@keyframes bog-prop-house-in {
+  0%   { opacity: 0; transform: translateY(8px) scaleY(0.65); }
+  100% { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+@keyframes bog-prop-play-in {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.75); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes bog-prop-photo-in {
+  0%   { opacity: 0; transform: translateY(6px) rotate(-10deg) scale(0.82); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+@keyframes bog-prop-gear-in {
+  0%   { opacity: 0; transform: rotate(-60deg) scale(0.75); }
+  100% { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+@keyframes bog-brand-slide {
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes bog-fade-in {
+  to { opacity: 1; }
+}
+@keyframes bog-dot-breathe {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50%      { opacity: 1; transform: scale(1.18); }
+}
+@keyframes bog-reveal-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bog-splash .bm-enso { stroke-dashoffset: 0 !important; }
+  .bog-splash .bm-body,
+  .bog-splash .bm-eye,
+  .bog-splash .bm-prop,
+  .bog-splash-brand {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

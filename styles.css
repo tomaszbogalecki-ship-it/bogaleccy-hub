@@ -25,9 +25,6 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* --------------------------------------------------------------------------
-   GÓRNY PASEK I PRZEŁĄCZNIK SPOKÓJ / PRO
-   -------------------------------------------------------------------------- */
 .hub-topbar {
   position: fixed;
   top: calc(14px + env(safe-area-inset-top));
@@ -111,9 +108,6 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
 }
 
-/* --------------------------------------------------------------------------
-   HERO (MYSZ MEDYTACYJNA Z KOŁYSZĄCYM SIĘ LISTKIEM)
-   -------------------------------------------------------------------------- */
 .hub-hero {
   display: flex;
   flex-direction: column;
@@ -125,6 +119,8 @@ body {
 }
 
 .hero-medallion {
+  appearance: none;
+  padding: 0;
   width: 108px;
   height: 108px;
   border-radius: 50%;
@@ -137,6 +133,7 @@ body {
   align-items: center;
   justify-content: center;
   margin-bottom: 14px;
+  cursor: pointer;
 }
 
 .hero-mouse {
@@ -166,9 +163,6 @@ body {
   opacity: 0.88;
 }
 
-/* --------------------------------------------------------------------------
-   MOBILE: PRZEPŁYWOWE PASMA KONCENTRYCZNE (poniżej 960 px)
-   -------------------------------------------------------------------------- */
 .concentric-canvas {
   display: none;
 }
@@ -240,9 +234,6 @@ body {
   min-width: 0;
 }
 
-/* --------------------------------------------------------------------------
-   KARTY APLIKACJI (AKTYWNE vs WYSZARZONE W PLANACH)
-   -------------------------------------------------------------------------- */
 .app-tile {
   position: relative;
   display: flex;
@@ -272,6 +263,10 @@ body {
 .app-tile.is-active:hover,
 .app-tile.is-active:focus-visible {
   transform: translateY(-2px) scale(1.018);
+}
+
+.app-tile.is-active:active {
+  transform: translateY(0) scale(0.985);
 }
 
 .app-tile.is-planned {
@@ -322,9 +317,6 @@ body {
   color: var(--ink-muted);
 }
 
-/* --------------------------------------------------------------------------
-   PRZYCISKI PRZEŁĄCZANIA KRĘGÓW (> 3 APLIKACJE) + KROPKI STRON
-   -------------------------------------------------------------------------- */
 .ring-nav-btn {
   appearance: none;
   flex-shrink: 0;
@@ -375,9 +367,6 @@ body {
   background: var(--bog-prefix);
 }
 
-/* --------------------------------------------------------------------------
-   ZAGLĄDAJĄCE USZKA MYSZKI (STREFY DLA DZIECI)
-   -------------------------------------------------------------------------- */
 .peek-mouse-btn {
   position: absolute;
   top: -16px;
@@ -398,9 +387,6 @@ body {
   opacity: 0;
 }
 
-/* --------------------------------------------------------------------------
-   DOLNA PIGUŁKA STATUSU (RODZINA 2+2)
-   -------------------------------------------------------------------------- */
 .hub-footer {
   position: fixed;
   bottom: calc(16px + env(safe-area-inset-bottom));
@@ -450,7 +436,7 @@ body {
 }
 
 /* ==========================================================================
-   DESKTOP (≥ 960 px): KONCENTRYCZNY WYCINEK KOŁA
+   DESKTOP (≥ 960 px): KONCENTRYCZNY WYCINEK KOŁA + ROZKWITANIE KRĘGÓW
    ========================================================================== */
 @media (min-width: 960px) {
   body {
@@ -480,12 +466,20 @@ body {
     z-index: 1;
   }
 
-  /* Subtelny przestrzenny cień pod każdym kręgiem */
   .concentric-ring-shape {
     filter: drop-shadow(8px 0 18px var(--ring-depth-shadow));
+    transform-origin: 0% 50%;
   }
 
-  /* Wyraźne, czytelne etykiety kręgów na łukach */
+  .bog-splash-active .concentric-ring-shape {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  .bog-app-entered .concentric-ring-shape {
+    animation: hub-ring-bloom 620ms var(--ease-flow) var(--ring-delay, 0ms) both;
+  }
+
   .concentric-arc-label {
     font-family: var(--font-sans);
     font-size: 15px;
@@ -506,6 +500,14 @@ body {
     gap: 22px;
     max-width: 410px;
     z-index: 15;
+  }
+
+  /* Zachowuje pionowe wyśrodkowanie Hero w trakcie wejścia .bog-reveal */
+  .bog-splash-active .hub-hero.bog-reveal {
+    transform: translateY(calc(-50% + 10px));
+  }
+  .bog-app-entered .hub-hero.bog-reveal {
+    animation: hub-hero-enter 480ms var(--ease-flow) 40ms both;
   }
 
   .hero-medallion {
@@ -529,16 +531,33 @@ body {
     pointer-events: none;
   }
 
-  /* Pozycjonowanie biegunowe z zachowaniem środka na hover (zero wibracji) */
   .desktop-arc-item {
     position: absolute;
     transform: translate(-50%, -50%);
     pointer-events: auto;
   }
 
+  .bog-splash-active .desktop-arc-item {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 10px)) scale(0.95);
+  }
+
+  .bog-app-entered .desktop-arc-item {
+    animation: hub-tile-enter 440ms var(--ease-flow) var(--tile-delay, 120ms) both;
+  }
+
+  /* Zapobiega nadpisaniu opacity wyszarzonych kafelków po wejściu */
+  .bog-app-entered .desktop-arc-item.is-planned {
+    animation-name: hub-tile-enter-planned;
+  }
+
   .app-tile.desktop-arc-item.is-active:hover,
   .app-tile.desktop-arc-item.is-active:focus-visible {
     transform: translate(-50%, calc(-50% - 2px)) scale(1.018);
+  }
+
+  .app-tile.desktop-arc-item.is-active:active {
+    transform: translate(-50%, -50%) scale(0.985);
   }
 
   .ring-nav-btn.desktop-nav.desktop-arc-item:hover:not(:disabled) {
@@ -578,4 +597,33 @@ body {
     gap: 5px;
     pointer-events: auto;
   }
+}
+
+/* Zachowanie centrowania stopki podczas .bog-reveal */
+.bog-splash-active .hub-footer.bog-reveal {
+  transform: translate(-50%, 10px);
+}
+.bog-app-entered .hub-footer.bog-reveal {
+  animation: hub-footer-enter 440ms var(--ease-flow) 240ms both;
+}
+
+@keyframes hub-ring-bloom {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes hub-hero-enter {
+  from { opacity: 0; transform: translateY(calc(-50% + 10px)); }
+  to   { opacity: 1; transform: translateY(-50%); }
+}
+@keyframes hub-tile-enter {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(0.95); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes hub-tile-enter-planned {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(0.95); }
+  to   { opacity: 0.48; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes hub-footer-enter {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
 }

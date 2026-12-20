@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BOGALECCY HUB — LOGIKA KONCENTRYCZNEGO UKŁADU, SVG INLINE I PAGINACJI > 3
+   BOGALECCY HUB — KONCENTRYCZNY UKŁAD, SVG INLINE, PAGINACJA > 3 I MOTION
    ========================================================================== */
 (function () {
   var PAGE_SIZE = 3;
@@ -8,7 +8,8 @@
   var state = {
     data: null,
     pages: {},
-    svgCache: {}
+    svgCache: {},
+    firstRenderDone: false
   };
 
   var stageEl = document.getElementById('hub-stage');
@@ -16,6 +17,19 @@
   var ringsLayer = document.getElementById('rings-layer');
   var statusText = document.getElementById('status-text');
   var quoteEl = document.getElementById('hub-quote');
+  var medallionBtn = document.getElementById('hero-medallion');
+
+  /* Interaktywny medalion: klik = podmuch na listku, dwuklik = powtórka splasha */
+  if (medallionBtn) {
+    medallionBtn.addEventListener('click', function () {
+      medallionBtn.classList.remove('is-breeze');
+      void medallionBtn.offsetWidth;
+      medallionBtn.classList.add('is-breeze');
+    });
+    medallionBtn.addEventListener('dblclick', function () {
+      if (window.BogMotion) window.BogMotion.replay();
+    });
+  }
 
   function syncToggleButtons(theme) {
     document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
@@ -184,6 +198,7 @@
       var rOuter = rStart + (i + 1) * bandWidth;
       var circle = document.createElementNS(ns, 'circle');
       circle.setAttribute('class', 'concentric-ring-shape');
+      circle.style.setProperty('--ring-delay', (70 + i * 75) + 'ms');
       circle.setAttribute('cx', cx);
       circle.setAttribute('cy', cy);
       circle.setAttribute('r', rOuter);
@@ -195,6 +210,7 @@
 
     var coreCircle = document.createElementNS(ns, 'circle');
     coreCircle.setAttribute('class', 'concentric-ring-shape');
+    coreCircle.style.setProperty('--ring-delay', '0ms');
     coreCircle.setAttribute('cx', cx);
     coreCircle.setAttribute('cy', cy);
     coreCircle.setAttribute('r', rStart);
@@ -251,6 +267,7 @@
         var rad = (angles[sIdx] * Math.PI) / 180;
         var tile = createAppTile(app);
         tile.classList.add('desktop-arc-item');
+        tile.style.setProperty('--tile-delay', (110 + idx * 70 + sIdx * 45) + 'ms');
         tile.style.left = (cx + rMid * Math.cos(rad)) + 'px';
         tile.style.top = (cy + rMid * Math.sin(rad)) + 'px';
         ringsLayer.appendChild(tile);
@@ -301,9 +318,10 @@
     svgCanvas.innerHTML = '';
     ringsLayer.innerHTML = '';
 
-    groups.forEach(function (group) {
+    groups.forEach(function (group, idx) {
       var band = document.createElement('section');
-      band.className = 'ring-band';
+      band.className = 'ring-band bog-reveal';
+      band.style.setProperty('--reveal-delay', (80 + idx * 75) + 'ms');
       band.setAttribute('data-tone', group.tone);
 
       if (group.easterEgg === 'peek-mouse') {
@@ -420,8 +438,11 @@
     return Promise.all(iconNames.map(loadSvg)).then(function () {
       updateStatusPill(data.groups);
       render();
+      state.firstRenderDone = true;
+      if (window.BogMotion) window.BogMotion.ready();
     });
   }).catch(function () {
     statusText.textContent = 'Chwilowo nie udało się wczytać listy aplikacji';
+    if (window.BogMotion) window.BogMotion.ready();
   });
 })();

@@ -63,3 +63,11 @@ Stwórz na jej podstawie nowy wariant logo dla aplikacji rodzinnej Bog[NAZWA].
 - Dodaj wyłącznie JEDEN minimalistyczny rekwizyt w przednich łapkach w prawym otwarciu kręgu: [OPIS REKWIZYTU].
 - Płaska grafika wektorowa na przezroczystym tle, bez żadnego tekstu, czytelna przy 32×32 px.
 ```
+---
+
+## Dodatek do Promptu 2 — Wspólny system animacji (`bog-motion`)
+
+W każdej nowej podaplikacji (`BogDom`, `BogDzieci`, `BogZdjęcia`, `BogWarsztat`):
+1. Skopiuj `brand/bog-motion.css` i `brand/bog-motion.js` oraz przeczytaj `brand/MOTION.md`.
+2. Podepnij oba pliki w `<head>` po `bog-tokens.css`, a na początku `<body>` wywołaj `BogMotion.mount({ app: '[nazwa]', prefix: 'Bog', suffix: '[Nazwa]', subtitle: '[Podtytuł]' })`.
+3. Po załadowaniu danych wywołaj `BogMotion.ready()`.

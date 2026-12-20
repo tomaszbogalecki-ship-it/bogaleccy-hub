@@ -1,457 +1,427 @@
+/* ==========================================================================
+   BOGALECCY HUB — LOGIKA KONCENTRYCZNEGO UKŁADU, SVG INLINE I PAGINACJI > 3
+   ========================================================================== */
 (function () {
-  const THEME_KEY = "bog_hub_theme_v1";
-  let hubData = null;
-  let focusedCategory = null;
-  let resizeTimer = null;
+  var PAGE_SIZE = 3;
+  var DESKTOP_BP = 960;
 
-  const BOG_FINANSE_SVG = `
-    <svg class="node-custom-svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="bf-node-grad" x1="12" y1="88" x2="88" y2="12" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" class="stop-rose" />
-          <stop offset="100%" class="stop-champ" />
-        </linearGradient>
-        <linearGradient id="bf-coin-grad" x1="40" y1="45" x2="60" y2="65" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F2D399" />
-          <stop offset="100%" class="stop-champ" />
-        </linearGradient>
-      </defs>
-      <path d="M 41 85 A 37 37 0 1 1 56 86.5" stroke="url(#bf-node-grad)" stroke-width="6.5" stroke-linecap="round" />
-      <path d="M 31 50 L 50 34 L 59 41.5 L 59 36.5 L 64.5 36.5 L 64.5 46 L 69 50 M 36 47.5 V 66 A 3 3 0 0 0 39 69 H 61 A 3 3 0 0 0 64 66 V 47.5" stroke="url(#bf-node-grad)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" />
-      <circle cx="50" cy="56" r="7.5" fill="url(#bf-coin-grad)" />
-      <path d="M 50 59.2 C 50 59.2 46.2 56.8 46.2 54.6 A 2 2 0 0 1 50 53.7 A 2 2 0 0 1 53.8 54.6 C 53.8 56.8 50 59.2 50 59.2 Z" fill="#FFFFFF" opacity="0.94" />
-      <path d="M 62 31.5 C 62 31.5 58.5 29.2 58.5 27.2 A 1.9 1.9 0 0 1 62 26.3 A 1.9 1.9 0 0 1 65.5 27.2 C 65.5 29.2 62 31.5 62 31.5 Z" fill="url(#bf-node-grad)" />
-    </svg>
-  `;
+  var state = {
+    data: null,
+    pages: {},
+    svgCache: {}
+  };
 
-  const CORE_ENSO_SVG = `
-    <svg class="core-svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="core-enso-g" x1="12" y1="88" x2="88" y2="12" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" class="stop-rose" />
-          <stop offset="100%" class="stop-champ" />
-        </linearGradient>
-        <linearGradient id="core-dot-g" x1="36" y1="36" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F2D399" />
-          <stop offset="100%" class="stop-champ" />
-        </linearGradient>
-      </defs>
-      <path d="M 41 85 A 37 37 0 1 1 56 86.5" stroke="url(#core-enso-g)" stroke-width="7" stroke-linecap="round" />
-      <circle cx="50" cy="50" r="14" stroke="url(#core-enso-g)" stroke-width="4" opacity="0.48" />
-      <circle cx="50" cy="50" r="6" fill="url(#core-dot-g)" />
-    </svg>
-  `;
+  var stageEl = document.getElementById('hub-stage');
+  var svgCanvas = document.getElementById('concentric-canvas');
+  var ringsLayer = document.getElementById('rings-layer');
+  var statusText = document.getElementById('status-text');
+  var quoteEl = document.getElementById('hub-quote');
 
-  function esc(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function formatBogName(name) {
-    const raw = String(name || "");
-    if (/^Bog(?=[A-ZŁŚŻŹĆŃÓ])/.test(raw)) {
-      return `<span class="bog-accent">Bog</span>${esc(raw.slice(3))}`;
-    }
-    return esc(raw);
-  }
-
-  function cleanHost(url) {
-    try {
-      return new URL(url).host;
-    } catch {
-      return "";
-    }
-  }
-
-  function showToast(msg) {
-    const el = document.getElementById("toast");
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.remove("hidden");
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.add("hidden"), 2400);
-  }
-
-  function refreshIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === "function") {
-      window.lucide.createIcons();
-    }
-  }
-
-  /* --- MOTYW JASNY / CIEMNY --- */
-  function applyTheme(theme) {
-    const isDark = theme === "dark";
-    document.body.classList.toggle("theme-dark", isDark);
-    localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
-    document.getElementById("themeLightBtn")?.classList.toggle("active", !isDark);
-    document.getElementById("themeDarkBtn")?.classList.toggle("active", isDark);
-    const meta = document.getElementById("themeColorMeta");
-    if (meta) meta.setAttribute("content", isDark ? "#09090B" : "#F7F6F9");
-  }
-
-  function initTheme() {
-    const isDark = document.body.classList.contains("theme-dark");
-    document.getElementById("themeLightBtn")?.classList.toggle("active", !isDark);
-    document.getElementById("themeDarkBtn")?.classList.toggle("active", isDark);
-    document.getElementById("themeLightBtn")?.addEventListener("click", () => applyTheme("light"));
-    document.getElementById("themeDarkBtn")?.addEventListener("click", () => applyTheme("dark"));
-  }
-
-  /* --- NORMALIZACJA KATEGORII (obsługuje też dowolne nowe kategorie z apps.json) --- */
-  function resolveCategories(data) {
-    const defined = Array.isArray(data.categories) ? data.categories.map((c) => ({ ...c })) : [];
-    const seen = new Set(defined.map((c) => c.id));
-    const accents = ["champagne", "rose", "blue"];
-
-    (data.apps || []).forEach((app) => {
-      const catId = app.category || "Inne";
-      if (!seen.has(catId)) {
-        seen.add(catId);
-        defined.push({
-          id: catId,
-          label: catId,
-          accent: app.accent || accents[defined.length % accents.length],
-          description: ""
-        });
-      }
-    });
-    return defined;
-  }
-
-  /* --- PŁYWAJĄCA DOLNA PIGUŁKA --- */
-  function setDockDefault() {
-    if (!hubData) return;
-    const apps = hubData.apps || [];
-    const activeCount = apps.filter((a) => a.status === "active").length;
-    const plannedCount = apps.length - activeCount;
-    const textEl = document.getElementById("dockText");
-    const metaEl = document.getElementById("dockMeta");
-    if (textEl) {
-      textEl.innerHTML = `<strong>${esc(hubData.brand?.domain || "bogaleccy.com")}</strong> · ${esc(hubData.brand?.subtitle || "Rodzinny ekosystem aplikacji")}`;
-    }
-    if (metaEl) {
-      metaEl.textContent = plannedCount > 0 ? `${activeCount} aktywna · ${plannedCount} w planach` : `${activeCount} aktywnych`;
-    }
-  }
-
-  function setDockApp(app) {
-    const textEl = document.getElementById("dockText");
-    const metaEl = document.getElementById("dockMeta");
-    if (!textEl || !metaEl) return;
-    const host = cleanHost(app.url);
-    textEl.innerHTML = `<strong>${esc(app.name)}</strong> — ${esc(app.subtitle || "")}`;
-    metaEl.textContent = app.status === "active" ? (host ? `${host} ↗` : "Otwórz ↗") : "W planach";
-  }
-
-  function setDockCategory(cat) {
-    const textEl = document.getElementById("dockText");
-    const metaEl = document.getElementById("dockMeta");
-    if (!textEl || !metaEl) return;
-    textEl.innerHTML = `Kategoria <strong>${esc(cat.label)}</strong>${cat.description ? " — " + esc(cat.description) : ""}`;
-    metaEl.textContent = focusedCategory === cat.id ? "Kliknij ponownie, aby pokazać wszystkie" : "Filtruj krąg";
-  }
-
-  /* --- PODŚWIETLENIE I FILTR KATEGORII --- */
-  function updateFocusStyles(hoverCatId) {
-    const activeCat = hoverCatId || focusedCategory;
-    document.querySelectorAll(".orbit-ring").forEach((ring) => {
-      const cid = ring.dataset.catId;
-      ring.classList.toggle("is-highlighted", Boolean(activeCat && cid === activeCat));
-      ring.classList.toggle("is-dimmed", Boolean(focusedCategory && cid !== focusedCategory && cid !== hoverCatId));
-    });
-    document.querySelectorAll(".orbit-stage .app-node").forEach((node) => {
-      const cid = node.dataset.catId;
-      node.classList.toggle("is-dimmed", Boolean(focusedCategory && cid !== focusedCategory && cid !== hoverCatId));
-    });
-    document.querySelectorAll(".cat-pill").forEach((pill) => {
-      const pid = pill.dataset.catId;
-      pill.classList.toggle("active", focusedCategory ? pid === focusedCategory : pid === "__all__");
+  function syncToggleButtons(theme) {
+    document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-set-theme') === theme ? 'true' : 'false');
     });
   }
 
-  function toggleCategoryFocus(catId) {
-    focusedCategory = focusedCategory === catId ? null : catId;
-    updateFocusStyles(null);
-    if (focusedCategory) {
-      const cat = resolveCategories(hubData).find((c) => c.id === focusedCategory);
-      if (cat) setDockCategory(cat);
-    } else {
-      setDockDefault();
-    }
+  document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var next = btn.getAttribute('data-set-theme');
+      if (window.setBogTheme) window.setBogTheme(next);
+    });
+  });
+
+  window.addEventListener('bog:theme-change', function (e) {
+    syncToggleButtons(e.detail.theme);
+  });
+  syncToggleButtons(window.getBogTheme ? window.getBogTheme() : 'calm');
+
+  function loadSvg(name) {
+    if (state.svgCache[name]) return Promise.resolve(state.svgCache[name]);
+    return fetch('/brand/assets/' + name + '.svg')
+      .then(function (r) {
+        if (!r.ok) throw new Error('SVG not found: ' + name);
+        return r.text();
+      })
+      .then(function (txt) {
+        state.svgCache[name] = txt;
+        return txt;
+      })
+      .catch(function () {
+        return '';
+      });
   }
 
-  /* --- ROZKŁAD KĄTOWY KÓŁEK NA KRĘGU (omija etykietę na godzinie 12:00) --- */
-  function computeAnglesDeg(count, ringIdx) {
-    if (count <= 0) return [];
-    if (count === 1) {
-      const singleSlots = [-152, 152, 28, -28];
-      return [singleSlots[ringIdx % singleSlots.length]];
-    }
-    if (count === 2) {
-      return ringIdx % 2 === 0 ? [-152, 28] : [-28, 152];
-    }
-    if (count === 3) {
-      return ringIdx % 2 === 0 ? [-152, -28, 90] : [-158, 22, 145];
-    }
-    // 4+ aplikacji: równomiernie po łuku 268° z pominięciem strefy 12:00 (-124° .. -56°)
-    const start = -44;
-    const end = 224;
-    const step = (end - start) / (count - 1);
-    return Array.from({ length: count }, (_, idx) => start + idx * step);
+  function hydrateStaticSvgs() {
+    var nodes = document.querySelectorAll('[data-svg]');
+    var jobs = [];
+    nodes.forEach(function (el) {
+      var name = el.getAttribute('data-svg');
+      jobs.push(loadSvg(name).then(function (markup) {
+        if (markup) el.innerHTML = markup;
+      }));
+    });
+    return Promise.all(jobs);
   }
 
-  function createAppNodeEl(app) {
-    const isActive = app.status === "active" && Boolean(app.url);
-    const el = document.createElement(isActive ? "a" : "button");
-    el.className = `app-node ${isActive ? "is-active" : "is-planned"} accent-${app.accent || "champagne"}`;
-    el.dataset.catId = app.category || "Inne";
-
+  function createAppTile(app) {
+    var isActive = app.status === 'active' && app.url;
+    var el = document.createElement(isActive ? 'a' : 'div');
+    el.className = 'app-tile ' + (isActive ? 'is-active' : 'is-planned');
     if (isActive) {
       el.href = app.url;
-      el.rel = "noopener";
-    } else {
-      el.type = "button";
-      el.addEventListener("click", () => {
-        setDockApp(app);
-        showToast(`${app.name} — w przygotowaniu`);
-      });
+      el.setAttribute('aria-label', app.prefix + app.suffix + ' — ' + app.description);
     }
 
-    const iconHtml =
-      app.icon === "bog-finanse"
-        ? BOG_FINANSE_SVG
-        : `<i data-lucide="${esc(app.icon || "circle-dot")}" class="node-ico"></i>`;
+    var badgeHtml = isActive ? '<span class="app-tile-badge" title="Aktywna"></span>' : '';
+    var metaText = isActive ? app.description : 'w planach';
 
-    const shieldHtml =
-      isActive && app.protected
-        ? `<span class="node-shield" title="Chronione przez Cloudflare Access"><i data-lucide="shield-check"></i></span>`
-        : "";
-
-    el.innerHTML = `
-      <span class="node-circle">
-        ${iconHtml}
-        ${shieldHtml}
-      </span>
-      <span class="node-label">
-        <span class="node-name">${formatBogName(app.name)}</span>
-        ${isActive ? "" : '<span class="node-tag">w planach</span>'}
-      </span>
-    `;
-
-    el.addEventListener("mouseenter", () => {
-      updateFocusStyles(app.category);
-      setDockApp(app);
-    });
-    el.addEventListener("mouseleave", () => {
-      updateFocusStyles(null);
-      setDockDefault();
-    });
-    el.addEventListener("focus", () => {
-      updateFocusStyles(app.category);
-      setDockApp(app);
-    });
-    el.addEventListener("blur", () => {
-      updateFocusStyles(null);
-      setDockDefault();
-    });
+    el.innerHTML =
+      badgeHtml +
+      '<div class="app-tile-icon">' + (state.svgCache[app.icon] || '') + '</div>' +
+      '<div class="bog-wordmark app-tile-name">' +
+        '<span class="bog-prefix">' + app.prefix + '</span>' +
+        '<span class="bog-suffix">' + app.suffix + '</span>' +
+      '</div>' +
+      '<div class="app-tile-meta">' + metaText + '</div>';
 
     return el;
   }
 
-  /* --- RENDER DESKTOP (KONCENTRYCZNE KRĘGI) --- */
-  function renderOrbitDesktop() {
-    const stage = document.getElementById("orbitStage");
-    if (!stage || !hubData) return;
+  function createPeekMouseButton() {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'peek-mouse-btn';
+    btn.title = 'A kuku!';
+    btn.setAttribute('aria-label', 'Zaglądająca myszka');
+    btn.innerHTML =
+      '<svg viewBox="0 0 60 36" fill="none">' +
+        '<circle cx="18" cy="14" r="8" fill="var(--bg-surface-solid)" stroke="var(--brand-pine)" stroke-width="2.6"/>' +
+        '<circle cx="42" cy="14" r="8" fill="var(--bg-surface-solid)" stroke="var(--brand-pine)" stroke-width="2.6"/>' +
+        '<path d="M 14 34 C 14 19, 46 19, 46 34" fill="var(--bg-surface-solid)" stroke="var(--brand-pine)" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<circle cx="24" cy="27" r="2.2" fill="var(--accent-amber)"/>' +
+        '<circle cx="36" cy="27" r="2.2" fill="var(--accent-amber)"/>' +
+      '</svg>';
 
-    const w = stage.clientWidth;
-    const h = stage.clientHeight;
-    if (w < 100 || h < 100) return;
+    btn.addEventListener('click', function () {
+      if (btn.classList.contains('is-hiding')) return;
+      btn.classList.add('is-hiding');
+      setTimeout(function () {
+        btn.classList.remove('is-hiding');
+      }, 1500);
+    });
+    return btn;
+  }
 
-    stage.innerHTML = "";
-    const categories = resolveCategories(hubData);
-    const apps = hubData.apps || [];
-    const ringCount = Math.max(1, categories.length);
+  function chevronSvg(dir) {
+    var d = {
+      left: 'M 14 6 L 8 12 L 14 18',
+      right: 'M 10 6 L 16 12 L 10 18',
+      up: 'M 6 14 L 12 8 L 18 14',
+      down: 'M 6 10 L 12 16 L 18 10'
+    }[dir];
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="' + d + '" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
 
-    const cx = w / 2;
-    const cy = h / 2;
-    const maxDiameter = Math.min(w * 0.94, h * 0.96, 700);
-    const maxRadius = maxDiameter / 2;
-    const coreRadius = Math.max(52, Math.min(60, maxRadius * 0.175));
-    const bandWidth = (maxRadius - coreRadius) / ringCount;
+  function stepPage(groupId, delta, totalPages) {
+    var cur = state.pages[groupId] || 0;
+    var next = Math.max(0, Math.min(totalPages - 1, cur + delta));
+    if (next !== cur) {
+      state.pages[groupId] = next;
+      render();
+    }
+  }
 
-    // 1. Pierścienie od zewnętrznego do wewnętrznego (poprawne nakładanie z-index)
-    for (let i = ringCount - 1; i >= 0; i--) {
-      const cat = categories[i];
-      const outerR = coreRadius + (i + 1) * bandWidth;
-      const ring = document.createElement("div");
-      ring.className = `orbit-ring accent-${cat.accent || "champagne"}`;
-      ring.dataset.catId = cat.id;
-      ring.dataset.ringIdx = String(Math.min(i, 2));
-      ring.style.width = `${Math.round(outerR * 2)}px`;
-      ring.style.height = `${Math.round(outerR * 2)}px`;
-      ring.style.zIndex = String(10 + (ringCount - i));
+  function attachSwipe(el, groupId, totalPages) {
+    if (totalPages <= 1) return;
+    var startX = 0;
+    var startY = 0;
+    el.addEventListener('touchstart', function (e) {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      var dx = e.changedTouches[0].clientX - startX;
+      var dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        stepPage(groupId, dx < 0 ? 1 : -1, totalPages);
+      }
+    }, { passive: true });
+  }
 
-      const lbl = document.createElement("button");
-      lbl.type = "button";
-      lbl.className = "ring-label";
-      lbl.textContent = cat.label;
-      lbl.addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleCategoryFocus(cat.id);
-      });
-      lbl.addEventListener("mouseenter", () => {
-        updateFocusStyles(cat.id);
-        setDockCategory(cat);
-      });
-      lbl.addEventListener("mouseleave", () => {
-        updateFocusStyles(null);
-        if (!focusedCategory) setDockDefault();
-      });
+  function renderDesktop(groups) {
+    var rect = stageEl.getBoundingClientRect();
+    var W = rect.width;
+    var H = rect.height;
 
-      ring.appendChild(lbl);
-      stage.appendChild(ring);
+    svgCanvas.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svgCanvas.innerHTML = '';
+    ringsLayer.innerHTML = '';
+
+    var heroRight = Math.min(480, Math.max(390, W * 0.34));
+    var availRight = Math.max(460, W - heroRight - 44);
+    var bandWidth = Math.min(220, availRight / groups.length);
+    var cx = -Math.max(70, W * 0.08);
+    var cy = H * 0.50;
+    var rStart = heroRight - cx;
+
+    var ns = 'http://www.w3.org/2000/svg';
+    var defs = document.createElementNS(ns, 'defs');
+    svgCanvas.appendChild(defs);
+
+    var toneFill = {
+      dom: 'var(--ring-dom-bg)',
+      kids: 'var(--ring-kids-bg)',
+      tomasz: 'var(--ring-tomasz-bg)'
+    };
+    var toneStroke = {
+      dom: 'var(--ring-dom-border)',
+      kids: 'var(--ring-kids-border)',
+      tomasz: 'var(--ring-tomasz-border)'
+    };
+
+    for (var i = groups.length - 1; i >= 0; i--) {
+      var g = groups[i];
+      var rOuter = rStart + (i + 1) * bandWidth;
+      var circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('class', 'concentric-ring-shape');
+      circle.setAttribute('cx', cx);
+      circle.setAttribute('cy', cy);
+      circle.setAttribute('r', rOuter);
+      circle.setAttribute('fill', toneFill[g.tone] || 'var(--bg-glass)');
+      circle.setAttribute('stroke', toneStroke[g.tone] || 'var(--border-subtle)');
+      circle.setAttribute('stroke-width', '1.25');
+      svgCanvas.appendChild(circle);
     }
 
-    // 2. Centralny rdzeń Bog
-    const core = document.createElement("button");
-    core.type = "button";
-    core.className = "orbit-core";
-    core.style.width = `${Math.round(coreRadius * 2)}px`;
-    core.style.height = `${Math.round(coreRadius * 2)}px`;
-    core.title = "Pokaż wszystkie kategorie";
-    core.innerHTML = `
-      ${CORE_ENSO_SVG}
-      <span class="core-name"><span class="bog-accent">${esc(hubData.brand?.prefix || "Bog")}</span></span>
-      <span class="core-sub">ekosystem</span>
-    `;
-    core.addEventListener("click", () => {
-      focusedCategory = null;
-      updateFocusStyles(null);
-      setDockDefault();
-    });
-    stage.appendChild(core);
+    var coreCircle = document.createElementNS(ns, 'circle');
+    coreCircle.setAttribute('class', 'concentric-ring-shape');
+    coreCircle.setAttribute('cx', cx);
+    coreCircle.setAttribute('cy', cy);
+    coreCircle.setAttribute('r', rStart);
+    coreCircle.setAttribute('fill', 'var(--bg-canvas)');
+    coreCircle.setAttribute('fill-opacity', '0.88');
+    coreCircle.setAttribute('stroke', 'var(--border-subtle)');
+    coreCircle.setAttribute('stroke-width', '1.25');
+    svgCanvas.appendChild(coreCircle);
 
-    // 3. Okrągłe węzły aplikacji rozłożone po środku każdego pierścienia
-    categories.forEach((cat, i) => {
-      const catApps = apps.filter((a) => (a.category || "Inne") === cat.id);
-      const midR = coreRadius + (i + 0.52) * bandWidth;
-      const angles = computeAnglesDeg(catApps.length, i);
+    var topPad = Math.max(76, H * 0.095);
 
-      catApps.forEach((app, idx) => {
-        const rad = (angles[idx] * Math.PI) / 180;
-        const x = cx + midR * Math.cos(rad);
-        const y = cy + midR * Math.sin(rad);
-        const node = createAppNodeEl(app);
-        node.style.left = `${Math.round(x)}px`;
-        node.style.top = `${Math.round(y)}px`;
-        stage.appendChild(node);
+    groups.forEach(function (group, idx) {
+      var rMid = rStart + (idx + 0.5) * bandWidth;
+      var rLabel = rStart + idx * bandWidth + 24;
+
+      var sinTop = Math.max(-0.82, -(cy - topPad) / rLabel);
+      var a1 = Math.asin(sinTop);
+      var arcSpan = Math.min(0.52, 260 / rLabel);
+      var a2 = a1 + arcSpan;
+
+      var lx1 = cx + rLabel * Math.cos(a1);
+      var ly1 = cy + rLabel * Math.sin(a1);
+      var lx2 = cx + rLabel * Math.cos(a2);
+      var ly2 = cy + rLabel * Math.sin(a2);
+
+      var pathId = 'arc-label-' + group.id;
+      var p = document.createElementNS(ns, 'path');
+      p.setAttribute('id', pathId);
+      p.setAttribute('d', 'M ' + lx1 + ' ' + ly1 + ' A ' + rLabel + ' ' + rLabel + ' 0 0 1 ' + lx2 + ' ' + ly2);
+      defs.appendChild(p);
+
+      var text = document.createElementNS(ns, 'text');
+      text.setAttribute('class', 'concentric-arc-label');
+      var tp = document.createElementNS(ns, 'textPath');
+      tp.setAttribute('href', '#' + pathId);
+      tp.setAttribute('startOffset', '3%');
+      tp.textContent = group.label;
+      text.appendChild(tp);
+      svgCanvas.appendChild(text);
+
+      var totalPages = Math.max(1, Math.ceil(group.apps.length / PAGE_SIZE));
+      var page = Math.min(state.pages[group.id] || 0, totalPages - 1);
+      state.pages[group.id] = page;
+      var slice = group.apps.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
+      var maxSpanRad = Math.asin(Math.min(0.80, (H * 0.32) / rMid));
+      var maxDeg = Math.min(23, (maxSpanRad * 180) / Math.PI);
+      var angles = [];
+      if (slice.length === 1) angles = [0];
+      else if (slice.length === 2) angles = [-maxDeg * 0.55, maxDeg * 0.55];
+      else angles = [-maxDeg, 0, maxDeg];
+
+      slice.forEach(function (app, sIdx) {
+        var rad = (angles[sIdx] * Math.PI) / 180;
+        var tile = createAppTile(app);
+        tile.classList.add('desktop-arc-item');
+        tile.style.left = (cx + rMid * Math.cos(rad)) + 'px';
+        tile.style.top = (cy + rMid * Math.sin(rad)) + 'px';
+        ringsLayer.appendChild(tile);
       });
-    });
 
-    updateFocusStyles(null);
-    refreshIcons();
-  }
+      if (totalPages > 1) {
+        var navOffsetDeg = maxDeg + Math.min(13, (95 / rMid) * (180 / Math.PI));
+        var prevRad = (-navOffsetDeg * Math.PI) / 180;
+        var nextRad = (navOffsetDeg * Math.PI) / 180;
 
-  /* --- RENDER MOBILE (<720px) --- */
-  function renderMobile() {
-    const box = document.getElementById("mobileRings");
-    if (!box || !hubData) return;
-    box.innerHTML = "";
+        var prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'ring-nav-btn desktop-nav desktop-arc-item';
+        prevBtn.disabled = page === 0;
+        prevBtn.setAttribute('aria-label', 'Poprzednie w ' + group.label);
+        prevBtn.innerHTML = chevronSvg('up');
+        prevBtn.style.left = (cx + rMid * Math.cos(prevRad)) + 'px';
+        prevBtn.style.top = (cy + rMid * Math.sin(prevRad)) + 'px';
+        prevBtn.addEventListener('click', function () { stepPage(group.id, -1, totalPages); });
+        ringsLayer.appendChild(prevBtn);
 
-    const hero = document.createElement("div");
-    hero.className = "m-hero";
-    hero.innerHTML = `
-      <div class="m-core">${CORE_ENSO_SVG}</div>
-      <div class="brand-wordmark"><span class="bog-accent">${esc(hubData.brand?.prefix || "Bog")}</span></div>
-      <p class="m-hero-sub">${esc(hubData.brand?.subtitle || "Rodzinny ekosystem aplikacji")}</p>
-    `;
-    box.appendChild(hero);
+        var nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'ring-nav-btn desktop-nav desktop-arc-item';
+        nextBtn.disabled = page >= totalPages - 1;
+        nextBtn.setAttribute('aria-label', 'Następne w ' + group.label);
+        nextBtn.innerHTML = chevronSvg('down');
+        nextBtn.style.left = (cx + rMid * Math.cos(nextRad)) + 'px';
+        nextBtn.style.top = (cy + rMid * Math.sin(nextRad)) + 'px';
+        nextBtn.addEventListener('click', function () { stepPage(group.id, 1, totalPages); });
+        ringsLayer.appendChild(nextBtn);
 
-    const categories = resolveCategories(hubData);
-    const apps = hubData.apps || [];
-
-    categories.forEach((cat) => {
-      const catApps = apps.filter((a) => (a.category || "Inne") === cat.id);
-      const card = document.createElement("article");
-      card.className = `m-ring-card accent-${cat.accent || "champagne"}`;
-      card.innerHTML = `
-        <div class="m-ring-head">
-          <span class="m-ring-title">${esc(cat.label)}</span>
-          <span class="m-ring-desc">${esc(cat.description || "")}</span>
-        </div>
-        <div class="m-nodes-grid"></div>
-      `;
-      const grid = card.querySelector(".m-nodes-grid");
-      catApps.forEach((app) => grid.appendChild(createAppNodeEl(app)));
-      box.appendChild(card);
-    });
-
-    refreshIcons();
-  }
-
-  /* --- PIGUŁKI KATEGORII W NAGŁÓWKU --- */
-  function renderCategoryPills() {
-    const nav = document.getElementById("categoryPills");
-    if (!nav || !hubData) return;
-    const categories = resolveCategories(hubData);
-
-    nav.innerHTML =
-      `<button type="button" class="cat-pill active" data-cat-id="__all__">Wszystkie</button>` +
-      categories.map((c) => `<button type="button" class="cat-pill" data-cat-id="${esc(c.id)}">${esc(c.label)}</button>`).join("");
-
-    nav.querySelectorAll(".cat-pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const cid = btn.dataset.catId;
-        if (cid === "__all__") {
-          focusedCategory = null;
-          updateFocusStyles(null);
-          setDockDefault();
-        } else {
-          toggleCategoryFocus(cid);
+        var dots = document.createElement('div');
+        dots.className = 'desktop-dots';
+        dots.style.left = (cx + rMid * Math.cos(nextRad)) + 'px';
+        dots.style.top = (cy + rMid * Math.sin(nextRad) + 30) + 'px';
+        for (var d = 0; d < totalPages; d++) {
+          var dot = document.createElement('span');
+          dot.className = 'ring-dot' + (d === page ? ' is-current' : '');
+          dots.appendChild(dot);
         }
-      });
+        ringsLayer.appendChild(dots);
+      }
     });
   }
 
-  async function init() {
-    initTheme();
-    document.getElementById("resetFocusBtn")?.addEventListener("click", () => {
-      focusedCategory = null;
-      updateFocusStyles(null);
-      setDockDefault();
-    });
+  function renderMobile(groups) {
+    svgCanvas.innerHTML = '';
+    ringsLayer.innerHTML = '';
 
-    try {
-      const res = await fetch("apps.json?v=20", { cache: "no-store" });
-      if (!res.ok) throw new Error("Nie udało się wczytać apps.json");
-      hubData = await res.json();
+    groups.forEach(function (group) {
+      var band = document.createElement('section');
+      band.className = 'ring-band';
+      band.setAttribute('data-tone', group.tone);
 
-      const wm = document.getElementById("brandWordmark");
-      const dom = document.getElementById("brandDomain");
-      if (wm) wm.innerHTML = `<span class="bog-accent">${esc(hubData.brand?.prefix || "Bog")}</span>`;
-      if (dom) dom.textContent = hubData.brand?.domain || "bogaleccy.com";
+      if (group.easterEgg === 'peek-mouse') {
+        band.appendChild(createPeekMouseButton());
+      }
 
-      renderCategoryPills();
-      renderOrbitDesktop();
-      renderMobile();
-      setDockDefault();
+      var header = document.createElement('div');
+      header.className = 'ring-band-header';
+      header.innerHTML = '<h2 class="bog-section-title" style="margin:0">' + group.label + '</h2>';
+      band.appendChild(header);
 
-      window.addEventListener("resize", () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(renderOrbitDesktop, 90);
+      var totalPages = Math.max(1, Math.ceil(group.apps.length / PAGE_SIZE));
+      var page = Math.min(state.pages[group.id] || 0, totalPages - 1);
+      state.pages[group.id] = page;
+      var slice = group.apps.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
+      var carousel = document.createElement('div');
+      carousel.className = 'ring-carousel';
+
+      if (totalPages > 1) {
+        var prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'ring-nav-btn';
+        prevBtn.disabled = page === 0;
+        prevBtn.setAttribute('aria-label', 'Poprzednie w ' + group.label);
+        prevBtn.innerHTML = chevronSvg('left');
+        prevBtn.addEventListener('click', function () { stepPage(group.id, -1, totalPages); });
+        carousel.appendChild(prevBtn);
+      }
+
+      var track = document.createElement('div');
+      track.className = 'ring-cards-track';
+      slice.forEach(function (app) {
+        track.appendChild(createAppTile(app));
       });
-    } catch (err) {
-      const textEl = document.getElementById("dockText");
-      if (textEl) textEl.textContent = err.message || "Błąd ładowania konfiguracji";
+      carousel.appendChild(track);
+
+      if (totalPages > 1) {
+        var nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'ring-nav-btn';
+        nextBtn.disabled = page >= totalPages - 1;
+        nextBtn.setAttribute('aria-label', 'Następne w ' + group.label);
+        nextBtn.innerHTML = chevronSvg('right');
+        nextBtn.addEventListener('click', function () { stepPage(group.id, 1, totalPages); });
+        carousel.appendChild(nextBtn);
+      }
+
+      band.appendChild(carousel);
+
+      if (totalPages > 1) {
+        var dots = document.createElement('div');
+        dots.className = 'ring-dots';
+        for (var d = 0; d < totalPages; d++) {
+          var dot = document.createElement('span');
+          dot.className = 'ring-dot' + (d === page ? ' is-current' : '');
+          dots.appendChild(dot);
+        }
+        band.appendChild(dots);
+        attachSwipe(band, group.id, totalPages);
+      }
+
+      ringsLayer.appendChild(band);
+    });
+  }
+
+  function updateStatusPill(groups) {
+    var active = 0;
+    var planned = 0;
+    groups.forEach(function (g) {
+      g.apps.forEach(function (a) {
+        if (a.status === 'active') active++;
+        else planned++;
+      });
+    });
+    var activeWord = active === 1 ? 'aktywna' : 'aktywne';
+    statusText.textContent = active + ' ' + activeWord + ' · ' + planned + ' w planach';
+  }
+
+  function render() {
+    if (!state.data) return;
+    if (window.innerWidth >= DESKTOP_BP) {
+      renderDesktop(state.data.groups);
+    } else {
+      renderMobile(state.data.groups);
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(render, 80);
+  });
+
+  Promise.all([
+    fetch('/apps.json').then(function (r) { return r.json(); }),
+    hydrateStaticSvgs()
+  ]).then(function (results) {
+    var data = results[0];
+    state.data = data;
+
+    if (data.quotes && data.quotes.length && quoteEl) {
+      var dayIdx = Math.floor(Date.now() / 86400000) % data.quotes.length;
+      quoteEl.textContent = data.quotes[dayIdx];
+    }
+
+    var iconNames = [];
+    data.groups.forEach(function (g) {
+      g.apps.forEach(function (a) {
+        if (a.icon && iconNames.indexOf(a.icon) === -1) iconNames.push(a.icon);
+      });
+    });
+
+    return Promise.all(iconNames.map(loadSvg)).then(function () {
+      updateStatusPill(data.groups);
+      render();
+    });
+  }).catch(function () {
+    statusText.textContent = 'Chwilowo nie udało się wczytać listy aplikacji';
+  });
 })();

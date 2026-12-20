@@ -1,84 +1,82 @@
 {
-  "brand": {
-    "prefix": "Bog",
-    "domain": "bogaleccy.com",
-    "subtitle": "Rodzinny ekosystem aplikacji"
-  },
-  "categories": [
-    {
-      "id": "Dom",
-      "label": "Dom",
-      "accent": "champagne",
-      "description": "Wspólne finanse, dom i wspomnienia"
-    },
-    {
-      "id": "Dla dzieci",
-      "label": "Dla dzieci",
-      "accent": "rose",
-      "description": "Gry, muzyka i zabawy dla chłopaków"
-    },
-    {
-      "id": "Tomasz",
-      "label": "Tomasz",
-      "accent": "blue",
-      "description": "Warsztat, projekty i własne narzędzia"
-    }
+  "quotes": [
+    "Spokój jest w rytmie codzienności",
+    "W lesie nic się nie spieszy, a wszystko rośnie",
+    "Uważność to dom, który nosimy w sobie",
+    "Prostota robi miejsce na to, co ważne"
   ],
-  "apps": [
-    {
-      "id": "finanse",
-      "name": "BogFinanse",
-      "subtitle": "Budżet, przepływy, cele i Poduszka bezpieczeństwa",
-      "url": "https://finanse.bogaleccy.com",
-      "category": "Dom",
-      "icon": "bog-finanse",
-      "accent": "champagne",
-      "protected": true,
-      "status": "active"
-    },
+  "groups": [
     {
       "id": "dom",
-      "name": "BogDom",
-      "subtitle": "Media, przeglądy, ogród i sprawy domowe",
-      "url": "https://dom.bogaleccy.com",
-      "category": "Dom",
-      "icon": "home",
-      "accent": "champagne",
-      "protected": true,
-      "status": "planned"
+      "label": "DOM",
+      "tone": "dom",
+      "apps": [
+        {
+          "id": "finanse",
+          "prefix": "Bog",
+          "suffix": "Finanse",
+          "description": "Budżet i spokój",
+          "url": "https://finanse.bogaleccy.com",
+          "status": "active",
+          "icon": "mouse-finanse",
+          "accent": "warm"
+        },
+        {
+          "id": "dom",
+          "prefix": "Bog",
+          "suffix": "Dom",
+          "description": "Plan i zakupy",
+          "url": "",
+          "status": "planned",
+          "icon": "mouse-dom",
+          "accent": "sage"
+        },
+        {
+          "id": "zdjecia",
+          "prefix": "Bog",
+          "suffix": "Zdjęcia",
+          "description": "Wspomnienia",
+          "url": "",
+          "status": "planned",
+          "icon": "mouse-zdjecia",
+          "accent": "sky"
+        }
+      ]
     },
     {
-      "id": "zdjecia",
-      "name": "BogZdjęcia",
-      "subtitle": "Prywatne albumy i wspomnienia z podróży",
-      "url": "https://zdjecia.bogaleccy.com",
-      "category": "Dom",
-      "icon": "images",
-      "accent": "rose",
-      "protected": true,
-      "status": "planned"
+      "id": "dzieci",
+      "label": "DLA DZIECI",
+      "tone": "kids",
+      "easterEgg": "peek-mouse",
+      "apps": [
+        {
+          "id": "dzieci",
+          "prefix": "Bog",
+          "suffix": "Dzieci",
+          "description": "Gry i muzyka",
+          "url": "",
+          "status": "planned",
+          "icon": "mouse-dzieci",
+          "accent": "amber"
+        }
+      ]
     },
     {
-      "id": "gry",
-      "name": "BogGry",
-      "subtitle": "Interaktywne gry i zabawy dla chłopaków",
-      "url": "https://gry.bogaleccy.com",
-      "category": "Dla dzieci",
-      "icon": "gamepad-2",
-      "accent": "rose",
-      "protected": false,
-      "status": "planned"
-    },
-    {
-      "id": "lab",
-      "name": "BogLab",
-      "subtitle": "Warsztat, notatki i eksperymenty",
-      "url": "https://lab.bogaleccy.com",
-      "category": "Tomasz",
-      "icon": "wrench",
-      "accent": "blue",
-      "protected": true,
-      "status": "planned"
+      "id": "tomasz",
+      "label": "TOMASZ",
+      "tone": "tomasz",
+      "apps": [
+        {
+          "id": "warsztat",
+          "prefix": "Bog",
+          "suffix": "Warsztat",
+          "description": "Projekty i testy",
+          "url": "",
+          "status": "planned",
+          "icon": "mouse-warsztat",
+          "accent": "slate"
+        }
+      ]
     }
   ]
 }

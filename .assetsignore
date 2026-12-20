@@ -2,3 +2,9 @@
 .assetsignore
 wrangler.jsonc
 README.md
+
+# Prywatne zasoby marki Bogaleccy (nie publikować na Cloudflare)
+brand/*.md
+brand/assets/README.md
+brand/assets/*.png
+brand/assets/*.jpg

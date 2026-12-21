@@ -1,10 +1,6 @@
 /* ==========================================================================
-   BOGALECCY MOTION ENGINE v1.0
-   Autonomiczny, zero-zależnościowy silnik animacji wejścia dla *.bogaleccy.com
-   API:
-     BogMotion.mount({ app, prefix, suffix, subtitle, minDuration, maxWait })
-     BogMotion.ready()
-     BogMotion.replay()
+   BOGALECCY MOTION ENGINE v1.1
+   Presety: hub, finanse, kindle, cytaty, dom, dzieci, zdjecia, warsztat
    ========================================================================== */
 (function () {
   var state = {
@@ -74,6 +70,29 @@
           '<circle cx="74.5" cy="59.5" r="8" fill="url(#bog-motion-fin-coin)" stroke="var(--brand-pine, #243B33)" stroke-width="2.4" />' +
           '<circle cx="74.5" cy="59.5" r="4.2" stroke="var(--bg-surface-solid, #FFFFFF)" stroke-opacity="0.58" stroke-width="1.3" />' +
           '<circle class="bm-coin-sheen" cx="74.5" cy="59.5" r="10.5" stroke="var(--accent-amber, #E8C690)" stroke-width="1.4" />' +
+        '</g>';
+    } else if (app === 'kindle') {
+      prop =
+        '<g class="bm-prop bm-prop-kindle">' +
+          '<g transform="rotate(-11 75 56)">' +
+            '<rect x="66.5" y="45" width="17" height="22" rx="2.6" fill="var(--brand-sage, #7B9485)" fill-opacity="0.58" stroke="var(--brand-pine, #243B33)" stroke-width="2.2" />' +
+            '<rect x="69" y="47.5" width="12" height="15.5" rx="1" fill="var(--bg-surface-solid, #FFFFFF)" stroke="var(--brand-pine, #243B33)" stroke-width="0.9" stroke-opacity="0.3" />' +
+            '<path d="M 76.8 47.5 H 79.4 V 52.3 L 78.1 51.1 L 76.8 52.3 Z" fill="var(--accent-amber, #C89B7B)" />' +
+            '<line x1="71.2" y1="53.6" x2="77.2" y2="53.6" stroke="var(--brand-moss, #5C7366)" stroke-width="1.35" stroke-linecap="round" />' +
+            '<line x1="71.2" y1="56.5" x2="78.8" y2="56.5" stroke="var(--brand-moss, #5C7366)" stroke-width="1.35" stroke-linecap="round" />' +
+            '<line x1="71.2" y1="59.4" x2="76.2" y2="59.4" stroke="var(--brand-moss, #5C7366)" stroke-width="1.35" stroke-linecap="round" />' +
+          '</g>' +
+        '</g>';
+    } else if (app === 'cytaty') {
+      prop =
+        '<g class="bm-prop bm-prop-cytaty">' +
+          '<rect x="66.5" y="46.5" width="16.5" height="17" rx="3.2" fill="var(--bg-surface-solid, #FFFFFF)" stroke="var(--brand-pine, #243B33)" stroke-width="2.2" />' +
+          '<circle cx="71.6" cy="51.6" r="1.45" fill="var(--accent-amber, #C89B7B)" />' +
+          '<path d="M 72.9 51.6 C 72.9 53.3, 71.8 54.4, 70.6 54.6" stroke="var(--accent-amber, #C89B7B)" stroke-width="1.35" stroke-linecap="round" />' +
+          '<circle cx="75.8" cy="51.6" r="1.45" fill="var(--accent-amber, #C89B7B)" />' +
+          '<path d="M 77.1 51.6 C 77.1 53.3, 76.0 54.4, 74.8 54.6" stroke="var(--accent-amber, #C89B7B)" stroke-width="1.35" stroke-linecap="round" />' +
+          '<line x1="70.2" y1="57.6" x2="79.2" y2="57.6" stroke="var(--brand-sage, #7B9485)" stroke-width="1.45" stroke-linecap="round" />' +
+          '<line x1="70.2" y1="60.4" x2="76.5" y2="60.4" stroke="var(--brand-sage, #7B9485)" stroke-width="1.45" stroke-linecap="round" />' +
         '</g>';
     } else if (app === 'dom') {
       prop =
@@ -210,9 +229,5 @@
     ready();
   }
 
-  window.BogMotion = {
-    mount: mount,
-    ready: ready,
-    replay: replay
-  };
+  window.BogMotion = { mount: mount, ready: ready, replay: replay };
 })();

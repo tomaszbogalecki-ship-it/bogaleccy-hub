@@ -18,8 +18,31 @@
           "description": "Budżet i spokój",
           "url": "https://finanse.bogaleccy.com",
           "status": "active",
+          "access": "private",
           "icon": "mouse-finanse",
           "accent": "warm"
+        },
+        {
+          "id": "kindle",
+          "prefix": "Bog",
+          "suffix": "Kindle",
+          "description": "Panel Kindle",
+          "url": "https://panelkindle.bogaleccy.com/",
+          "status": "active",
+          "access": "private",
+          "icon": "mouse-kindle",
+          "accent": "sage"
+        },
+        {
+          "id": "cytaty",
+          "prefix": "Bog",
+          "suffix": "Cytaty",
+          "description": "Otwarte cytaty",
+          "url": "https://panelkindle.bogaleccy.com/cytat?utm_source=chatgpt.com",
+          "status": "active",
+          "access": "public",
+          "icon": "mouse-cytaty",
+          "accent": "amber"
         },
         {
           "id": "dom",
@@ -28,6 +51,7 @@
           "description": "Plan i zakupy",
           "url": "",
           "status": "planned",
+          "access": "private",
           "icon": "mouse-dom",
           "accent": "sage"
         },
@@ -38,6 +62,7 @@
           "description": "Wspomnienia",
           "url": "",
           "status": "planned",
+          "access": "private",
           "icon": "mouse-zdjecia",
           "accent": "sky"
         }
@@ -56,6 +81,7 @@
           "description": "Gry i muzyka",
           "url": "",
           "status": "planned",
+          "access": "public",
           "icon": "mouse-dzieci",
           "accent": "amber"
         }
@@ -73,6 +99,7 @@
           "description": "Projekty i testy",
           "url": "",
           "status": "planned",
+          "access": "private",
           "icon": "mouse-warsztat",
           "accent": "slate"
         }

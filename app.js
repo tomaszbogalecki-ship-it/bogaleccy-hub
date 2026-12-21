@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BOGALECCY HUB — KONCENTRYCZNY UKŁAD, SVG INLINE, PAGINACJA > 3 I MOTION
+   BOGALECCY HUB — KONCENTRYCZNY UKŁAD, SVG INLINE, ACCESS LOCK, PAGINACJA > 3
    ========================================================================== */
 (function () {
   var PAGE_SIZE = 3;
@@ -19,7 +19,6 @@
   var quoteEl = document.getElementById('hub-quote');
   var medallionBtn = document.getElementById('hero-medallion');
 
-  /* Interaktywny medalion: klik = podmuch na listku, dwuklik = powtórka splasha */
   if (medallionBtn) {
     medallionBtn.addEventListener('click', function () {
       medallionBtn.classList.remove('is-breeze');
@@ -77,23 +76,45 @@
     return Promise.all(jobs);
   }
 
+  function lockBadgeHtml() {
+    return (
+      '<span class="app-access-lock" title="Strefa prywatna (wymaga logowania)" aria-label="Wymaga logowania">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<rect x="4" y="11" width="16" height="10" rx="2.5"></rect>' +
+          '<path d="M8 11V7a4 4 0 0 1 8 0v4"></path>' +
+        '</svg>' +
+      '</span>'
+    );
+  }
+
   function createAppTile(app) {
-    var isActive = app.status === 'active' && app.url;
+    var isActive = app.status === 'active' && Boolean(app.url);
+    var isPrivate = app.access === 'private';
     var el = document.createElement(isActive ? 'a' : 'div');
     el.className = 'app-tile ' + (isActive ? 'is-active' : 'is-planned');
     if (isActive) {
       el.href = app.url;
-      el.setAttribute('aria-label', app.prefix + app.suffix + ' — ' + app.description);
+      el.setAttribute(
+        'aria-label',
+        app.prefix + app.suffix + ' — ' + app.description + (isPrivate ? ' (strefa prywatna)' : ' (dostęp otwarty)')
+      );
     }
 
-    var badgeHtml = isActive ? '<span class="app-tile-badge" title="Aktywna"></span>' : '';
-    var metaText = isActive ? app.description : 'w planach';
+    var badgeHtml = '';
+    if (isActive) {
+      badgeHtml = isPrivate
+        ? lockBadgeHtml()
+        : '<span class="app-tile-badge" title="Dostęp otwarty" aria-label="Dostęp otwarty"></span>';
+    }
+
+    var metaText = isActive ? app.description : (app.description === 'wkrótce link' ? 'wkrótce link' : 'w planach');
+    var prefixHtml = app.prefix ? '<span class="bog-prefix">' + app.prefix + '</span>' : '';
 
     el.innerHTML =
       badgeHtml +
       '<div class="app-tile-icon">' + (state.svgCache[app.icon] || '') + '</div>' +
       '<div class="bog-wordmark app-tile-name">' +
-        '<span class="bog-prefix">' + app.prefix + '</span>' +
+        prefixHtml +
         '<span class="bog-suffix">' + app.suffix + '</span>' +
       '</div>' +
       '<div class="app-tile-meta">' + metaText + '</div>';
@@ -256,8 +277,8 @@
       state.pages[group.id] = page;
       var slice = group.apps.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
-      var maxSpanRad = Math.asin(Math.min(0.80, (H * 0.32) / rMid));
-      var maxDeg = Math.min(23, (maxSpanRad * 180) / Math.PI);
+      var maxSpanRad = Math.asin(Math.min(0.80, (H * 0.265) / rMid));
+      var maxDeg = Math.min(21, (maxSpanRad * 180) / Math.PI);
       var angles = [];
       if (slice.length === 1) angles = [0];
       else if (slice.length === 2) angles = [-maxDeg * 0.55, maxDeg * 0.55];
@@ -274,7 +295,7 @@
       });
 
       if (totalPages > 1) {
-        var navOffsetDeg = maxDeg + Math.min(13, (95 / rMid) * (180 / Math.PI));
+        var navOffsetDeg = maxDeg + Math.min(13, (102 / rMid) * (180 / Math.PI));
         var prevRad = (-navOffsetDeg * Math.PI) / 180;
         var nextRad = (navOffsetDeg * Math.PI) / 180;
 
@@ -285,9 +306,12 @@
         prevBtn.setAttribute('aria-label', 'Poprzednie w ' + group.label);
         prevBtn.innerHTML = chevronSvg('up');
         prevBtn.style.left = (cx + rMid * Math.cos(prevRad)) + 'px';
-        prevBtn.style.top = (cy + rMid * Math.sin(prevRad)) + 'px';
+        prevBtn.style.top = Math.max(82, cy + rMid * Math.sin(prevRad)) + 'px';
         prevBtn.addEventListener('click', function () { stepPage(group.id, -1, totalPages); });
         ringsLayer.appendChild(prevBtn);
+
+        var nextX = cx + rMid * Math.cos(nextRad);
+        var nextY = Math.min(H - 86, cy + rMid * Math.sin(nextRad));
 
         var nextBtn = document.createElement('button');
         nextBtn.type = 'button';
@@ -295,15 +319,20 @@
         nextBtn.disabled = page >= totalPages - 1;
         nextBtn.setAttribute('aria-label', 'Następne w ' + group.label);
         nextBtn.innerHTML = chevronSvg('down');
-        nextBtn.style.left = (cx + rMid * Math.cos(nextRad)) + 'px';
-        nextBtn.style.top = (cy + rMid * Math.sin(nextRad)) + 'px';
+        nextBtn.style.left = nextX + 'px';
+        nextBtn.style.top = nextY + 'px';
         nextBtn.addEventListener('click', function () { stepPage(group.id, 1, totalPages); });
         ringsLayer.appendChild(nextBtn);
 
         var dots = document.createElement('div');
         dots.className = 'desktop-dots';
-        dots.style.left = (cx + rMid * Math.cos(nextRad)) + 'px';
-        dots.style.top = (cy + rMid * Math.sin(nextRad) + 30) + 'px';
+        if (H < 820) {
+          dots.style.left = (nextX + 46) + 'px';
+          dots.style.top = nextY + 'px';
+        } else {
+          dots.style.left = nextX + 'px';
+          dots.style.top = (nextY + 30) + 'px';
+        }
         for (var d = 0; d < totalPages; d++) {
           var dot = document.createElement('span');
           dot.className = 'ring-dot' + (d === page ? ' is-current' : '');
@@ -388,17 +417,24 @@
     });
   }
 
+  function pluralActive(n) {
+    if (n === 1) return 'aktywna';
+    var mod10 = n % 10;
+    var mod100 = n % 100;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'aktywne';
+    return 'aktywnych';
+  }
+
   function updateStatusPill(groups) {
     var active = 0;
     var planned = 0;
     groups.forEach(function (g) {
       g.apps.forEach(function (a) {
-        if (a.status === 'active') active++;
+        if (a.status === 'active' && a.url) active++;
         else planned++;
       });
     });
-    var activeWord = active === 1 ? 'aktywna' : 'aktywne';
-    statusText.textContent = active + ' ' + activeWord + ' · ' + planned + ' w planach';
+    statusText.textContent = active + ' ' + pluralActive(active) + ' · ' + planned + ' w planach';
   }
 
   function render() {

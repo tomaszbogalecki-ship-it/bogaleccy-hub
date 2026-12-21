@@ -281,15 +281,37 @@ body {
   opacity: 0.62;
 }
 
+/* Oznaczenie dostępu: otwarta kropka (public) vs szklana kłódka (private) */
 .app-tile-badge {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 9px;
+  right: 9px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--grad-warm);
-  box-shadow: 0 0 0 3px rgba(217, 138, 140, 0.18);
+  background: var(--brand-sage);
+  box-shadow: 0 0 0 3px rgba(123, 148, 133, 0.22);
+}
+
+.app-access-lock {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-subtle);
+  color: var(--brand-pine);
+  box-shadow: 0 2px 6px rgba(28, 35, 32, 0.08);
+}
+
+.app-access-lock svg {
+  width: 11px;
+  height: 11px;
 }
 
 .app-tile-icon {
@@ -502,7 +524,6 @@ body {
     z-index: 15;
   }
 
-  /* Zachowuje pionowe wyśrodkowanie Hero w trakcie wejścia .bog-reveal */
   .bog-splash-active .hub-hero.bog-reveal {
     transform: translateY(calc(-50% + 10px));
   }
@@ -546,9 +567,12 @@ body {
     animation: hub-tile-enter 440ms var(--ease-flow) var(--tile-delay, 120ms) both;
   }
 
-  /* Zapobiega nadpisaniu opacity wyszarzonych kafelków po wejściu */
   .bog-app-entered .desktop-arc-item.is-planned {
     animation-name: hub-tile-enter-planned;
+  }
+
+  .bog-app-entered .ring-nav-btn.desktop-arc-item:disabled {
+    animation-name: hub-nav-enter-disabled;
   }
 
   .app-tile.desktop-arc-item.is-active:hover,
@@ -599,7 +623,6 @@ body {
   }
 }
 
-/* Zachowanie centrowania stopki podczas .bog-reveal */
 .bog-splash-active .hub-footer.bog-reveal {
   transform: translate(-50%, 10px);
 }
@@ -622,6 +645,10 @@ body {
 @keyframes hub-tile-enter-planned {
   from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(0.95); }
   to   { opacity: 0.48; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes hub-nav-enter-disabled {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(0.95); }
+  to   { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
 }
 @keyframes hub-footer-enter {
   from { opacity: 0; transform: translate(-50%, 10px); }

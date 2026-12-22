@@ -1,29 +1,30 @@
-# GOTOWE PROMPTY — EKOSYSTEM BOGALECCY (v1.2)
+# GOTOWE PROMPTY — EKOSYSTEM BOGALECCY (v1.3)
 
 ---
 
-## Prompt 1 — Start nowej subdomeny (`BogCytaty`, `BogDom`, `BogDzieci`, `BogZdjęcia`, `BogWarsztat`...)
+## Prompt 1 — Uniwersalny start nowej subdomeny (`Bog*`) dla Gemini, ChatGPT i Claude
+
+Wypełnij tylko 3 pierwsze linijki. Jeśli AI ma dostęp do GitHuba (np. ChatGPT), samo odczyta pliki z `tomaszbogalecki-ship-it/bogaleccy-hub`. Jeśli nie ma dostępu (np. nowy czat Gemini), zwróci jedną komendę PowerShell kopiującą wszystkie 3 pliki prosto do schowka Windows (`Ctrl+V`).
 
 ```text
-Tworzymy nową aplikację w rodzinnym ekosystemie `bogaleccy.com`:
-- Nazwa aplikacji: Bog[NAZWA]
-- Subdomena: [nazwa].bogaleccy.com
-- Dostęp: [PRYWATNA — Cloudflare Access "Only Tomasz i natka" / PUBLICZNA — otwarta]
-- Cel aplikacji: [1–2 zdania co ma robić]
+Budujemy nową aplikację w moim rodzinnym ekosystemie `bogaleccy.com`:
+- Nazwa i subdomena: Bog[NAZWA] (`[subdomena].bogaleccy.com`)
+- Dostęp: [public / private — polityka Cloudflare Access "Only Tomasz i natka"]
+- Cel: [1–2 zdania co aplikacja ma robić]
 
-Załączam oficjalny pakiet marki z `C:\Bogaleccy_Hub\Hub\brand\` (`BRAND.md`, `MOTION.md`, `bog-tokens.css`, `bog-theme-init.js`, `bog-motion.css`, `bog-motion.js`) oraz wektor `mouse-[nazwa].svg`.
+=== INSTRUKCJA POBRANIA KONTEKSTU (WYKONAJ NAJPIERW) ===
+Wszystkie zasady architektury, wyglądu i animacji znajdują się w moim centralnym repozytorium GitHub `tomaszbogalecki-ship-it/bogaleccy-hub` (lokalnie: `C:\Bogaleccy_Hub\Hub\`) w 3 plikach:
+1. `docs/CONTEXT-PACK.md`
+2. `brand/BRAND.md`
+3. `brand/MOTION.md`
 
-WYMAGANIA BEZWZGLĘDNE:
-1. DESIGN SYSTEM: W 100% stosuj `BRAND.md` (Apple Liquid Glass + Leśny Zen, wyłącznie zmienne z `bog-tokens.css`, anty-wzorce, mobile-first iPhone PWA z `44×44 px` i `safe-area-inset`).
-2. MOTYW (`Spokój` / `Pro`): Podepnij synchronicznie `/brand/bog-theme-init.js` w `<head>` przed stylami. Używaj wyłącznie `data-theme="calm"` / `data-theme="pro"` i `window.setBogTheme('calm' | 'pro')` (bez auto-dark z systemu).
-3. ANIMACJA WEJŚCIA: Podepnij `/brand/bog-motion.css` i `/brand/bog-motion.js`. Na starcie `<body>` wywołaj `BogMotion.mount({ app: '[nazwa]', prefix: 'Bog', suffix: '[Nazwa]', subtitle: '[Podtytuł]' })`, a po załadowaniu danych wywołaj `BogMotion.ready()` w `.finally()`.
-4. NAGŁÓWEK: Wstrzyknij `mouse-[nazwa].svg` inline (otwarcie Enso skierowane na `Bog`), zastosuj dwukolorowy `.bog-wordmark`, `.bog-screen-label` i dyskretny link powrotu na `[https://bogaleccy.com](https://bogaleccy.com)`.
-5. FAVIKONA I IKONA iOS (KRYTYCZNE):
-   - Wygeneruj osobne, samodzielne `icon.svg` z wbudowanym `<style>` i `@media (prefers-color-scheme: dark)` (NIGDY nie podpinaj `mouse-*.svg` z `var(...)` jako favikony). Podepnij `<link rel="icon" type="image/svg+xml" href="/icon.svg?v=1" />`.
-   - Podepnij `<link rel="apple-touch-icon" href="/apple-touch-icon.png" />`, `manifest.webmanifest` oraz dynamiczny `<meta name="theme-color">`.
-6. BEZPIECZEŃSTWO CLOUDFLARE (dla subdomen prywatnych):
-   - W `wrangler.jsonc` / `wrangler.toml` obowiązkowo ustaw `"workers_dev": false` i `"preview_urls": false`.
-   - Żadnych sekretów w repo — wyłącznie zmienne/sekrety Workera.
+- JEŚLI MASZ DOSTĘP DO REPOZYTORIUM GITHUB (lub załączyłem te pliki): odczytaj je teraz bezpośrednio (w razie potrzeby zajrzyj też do `docs/ARCHITECTURE.md`) i przejdź od razu do ETAPU 2.
+- JEŚLI NIE MASZ DOSTĘPU DO REPOZYTORIUM (np. nowy czat bez integracji z GitHub): NIE projektuj jeszcze aplikacji i NIE zgaduj naszych zasad. W tej pierwszej odpowiedzi zwróć WYŁĄCZNIE krótką komendę PowerShell (jedna linia/blok z `Get-Content -Encoding UTF8 -Raw` oraz `| Set-Clipboard`), która odczyta powyższe 3 pliki z `C:\Bogaleccy_Hub\Hub\`, doda przed każdym nagłówek z nazwą pliku i skopiuje całość prosto do mojego schowka Windows. Po moim `Ctrl+V` przejdź do ETAPU 2.
+
+=== ETAP 2 (PO WCZYTANIU KONTEKSTU) ===
+1. Zaproponuj prostą architekturę w 100% zgodną z `CONTEXT-PACK.md`, `BRAND.md` i `MOTION.md` (Cloudflare Workers, `workers_dev: false` i `preview_urls: false` dla subdomen prywatnych, tryby wyłącznie `Spokój/Pro` bez auto-dark, silnik `BogMotion`, samodzielne `icon.svg` bez `var(...)`, `apple-touch-icon.png`).
+2. Pokaż plan plików do utworzenia przed generowaniem kodu, a wszystkie skrypty wdrożeniowe podawaj jako bezpieczne, podzielone komendy PowerShell (UTF-8 bez BOM; sekrety przez schowek do `wrangler secret put`).
+3. Na zakończenie prac przygotuj gotowy plik `docs/apps/[nazwa].md` w naszym standardowym układzie 7 sekcji, abym mógł go zapisać w centralnym repo `bogaleccy-hub`.
 ```
 
 ---

@@ -1,10 +1,10 @@
-.git
-.assetsignore
-wrangler.jsonc
-README.md
-
-# Prywatne zasoby marki Bogaleccy (nie publikować na Cloudflare)
+.git/
+.gitignore
+.wrangler/
+docs/
+scripts/
 brand/*.md
-brand/assets/README.md
+brand/assets/*.md
 brand/assets/*.png
 brand/assets/*.jpg
+brand/assets/*.jpeg
